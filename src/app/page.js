@@ -12,7 +12,7 @@ import {
 import {
   LayoutDashboard, ArrowLeftRight, Activity, ChartNoAxesCombined,
   Users, Settings, Bell, Search, Plus, Download, CalendarDays,
-  ArrowUpRight, ArrowDownRight, CheckCircle2, Clock3, XCircle,
+  ArrowUpRight, ArrowDownRight,ArrowDownLeft, CheckCircle2, Clock3, XCircle,
   Wallet, CreditCard, TrendingUp, Menu, X, ChevronDown,
   MoreHorizontal, ShieldCheck, Eye
 } from "lucide-react";
@@ -1042,6 +1042,192 @@ async function handleBulkDelete() {
           </div>
         </section>
 
+          
+          {/* DETAILED TRANSACTION ANALYTICS */}
+          <section className="panel" style={{ marginBottom: "24px", padding: "24px" }}>
+            <div className="panel-header">
+              <div>
+                <h2>Detailed Transaction Analytics</h2>
+                <p>Complete financial performance and transaction insights</p>
+              </div>
+            </div>
+
+            <div className="metrics-grid">
+              <MetricCard
+                title="Successful amount"
+                value={money(summary?.total_successful_amount ?? 0)}
+                note="Total successful transactions"
+                icon={CheckCircle2}
+                color="green"
+              />
+              <MetricCard
+                title="Failed amount"
+                value={money(summary?.total_failed_amount ?? 0)}
+                note="Total failed transactions"
+                icon={XCircle}
+                color="orange"
+              />
+              <MetricCard
+                title="Pending amount"
+                value={money(summary?.total_pending_amount ?? 0)}
+                note="Awaiting completion"
+                icon={Clock3}
+                color="purple"
+              />
+              <MetricCard
+                title="Failure percentage"
+                value={`${summary?.failure_percentage ?? 0}%`}
+                note="Failed transaction rate"
+                icon={Activity}
+                color="blue"
+              />
+              <MetricCard
+                title="Successful credit"
+                value={money(summary?.total_successful_credit_amount ?? 0)}
+                note="Successful credit amount"
+                icon={ArrowDownLeft}
+                color="green"
+              />
+              <MetricCard
+                title="Successful debit"
+                value={money(summary?.total_successful_debit_amount ?? 0)}
+                note="Successful debit amount"
+                icon={ArrowUpRight}
+                color="orange"
+              />
+              <MetricCard
+                title="Net successful amount"
+                value={money(summary?.net_successful_transaction_amount ?? 0)}
+                note="Successful credits minus debits"
+                icon={Wallet}
+                color="blue"
+              />
+              <MetricCard
+                title="Average amount"
+                value={money(summary?.average_transaction_amount ?? 0)}
+                note="Average transaction value"
+                icon={Activity}
+                color="purple"
+              />
+              <MetricCard
+                title="Highest amount"
+                value={money(summary?.highest_transaction_amount ?? 0)}
+                note="Largest transaction"
+                icon={ArrowUpRight}
+                color="green"
+              />
+              <MetricCard
+                title="Lowest amount"
+                value={money(summary?.lowest_transaction_amount ?? 0)}
+                note="Smallest transaction"
+                icon={ArrowDownLeft}
+                color="orange"
+              />
+            </div>
+
+            <div style={{ marginTop: "28px" }}>
+              <h3 style={{ marginBottom: "14px" }}>Transaction percentages</h3>
+              <div className="status-legend">
+                <div>
+                  Successful
+                  <strong>{summary?.success_percentage ?? 0}%</strong>
+                </div>
+                <div>
+                  Failed
+                  <strong>{summary?.failure_percentage ?? 0}%</strong>
+                </div>
+                <div>
+                  Pending
+                  <strong>{summary?.pending_percentage ?? 0}%</strong>
+                </div>
+              </div>
+            </div>
+
+            <div style={{ marginTop: "28px" }}>
+              <h3>Duplicate Transaction IDs</h3>
+              <p style={{ color: "#8290A5", marginTop: "8px" }}>
+                Transaction IDs appearing more than once.
+              </p>
+
+              {summary?.duplicate_transaction_ids?.length > 0 ? (
+                <div style={{ marginTop: "12px" }}>
+                  {summary.duplicate_transaction_ids.map((id, index) => (
+                    <div
+                      key={`${id}-${index}`}
+                      style={{
+                        padding: "12px",
+                        marginBottom: "8px",
+                        borderRadius: "8px",
+                        background: "#35252b",
+                        color: "#FCA5A5",
+                      }}
+                    >
+                      Duplicate ID: {typeof id === "object" ? id.transaction_id : id}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p style={{ color: "#27C58B", marginTop: "12px" }}>
+                  No duplicate transaction IDs detected.
+                </p>
+              )}
+            </div>
+
+            <div style={{ marginTop: "28px" }}>
+              <h3>Service-wise Summary</h3>
+              <div className="table-scroll">
+                <table className="transaction-table">
+                  <thead>
+                    <tr>
+                      <th>Service</th>
+                      <th>Transactions</th>
+                      <th>Total Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(summary?.service_wise_summary ?? []).map((item) => (
+                      <tr key={item.service_type}>
+                        <td>{item.service_type}</td>
+                        <td>{item.count}</td>
+                        <td>{money(item.amount)}</td>
+                      </tr>
+                    ))}
+                    {(!summary?.service_wise_summary?.length) && (
+                      <tr><td colSpan="3">No service data available.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div style={{ marginTop: "28px" }}>
+              <h3>Status-wise Summary</h3>
+              <div className="table-scroll">
+                <table className="transaction-table">
+                  <thead>
+                    <tr>
+                      <th>Status</th>
+                      <th>Transactions</th>
+                      <th>Total Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {(summary?.status_wise_summary ?? []).map((item) => (
+                      <tr key={item.status}>
+                        <td>{item.status}</td>
+                        <td>{item.count}</td>
+                        <td>{money(item.amount)}</td>
+                      </tr>
+                    ))}
+                    {(!summary?.status_wise_summary?.length) && (
+                      <tr><td colSpan="3">No status data available.</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </section>
+          {/* END DETAILED TRANSACTION ANALYTICS */}
 
           <section className="panel transactions-panel">
             <div className="panel-header transactions-header">
